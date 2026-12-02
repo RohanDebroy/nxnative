@@ -2,6 +2,14 @@
 
 ## Game packages
 
+### The Mac host does not compile with Xcode 26 MetalFX headers
+
+- **Symptom:** `nvn_mtl.m` fails to compile because `MTL4FXTemporalScaler` has no `reactiveMaskTextureUsage`, content-offset or output-offset properties in the selected SDK.
+- **Cause:** the host guarded its macOS / iOS 27 calls with `@available`, but the compiler must still resolve those properties against the build SDK. Xcode 26 provides the Metal 4 scaler without the newer declarations.
+- **Fix:** declare the newer properties in a local protocol inheriting from `MTL4FXTemporalScaler`, and use that view at the existing guarded call sites. Calls on systems older than 27 continue to use the existing path. This does not change the tested Metal compiler requirement or bypass its check.
+- **Check:** with Xcode 26.0 on macOS 26.6.2, the unmodified NVN translation unit reports 12 missing-property errors and the patched unit compiles. Compilation with newer SDKs and execution of the OS 27 property paths remain unverified in this run.
+- **Found on:** a Mac build of Assassin's Creed: The Ezio Collection (`0100670014482000`, base 1.0). Its owner reported boot and gameplay working after building with the installed compiler through the explicit `--allow-other-metal` option; no iOS validation is claimed.
+
 ### A provisional profile is not found in a folder containing a colon
 
 - **Symptom:** a build writes a provisional `game.tsv`, then stops with `no game profile` and lists the registered games. A nested multi-program build can fail in the same way after the first program's shaders finish.

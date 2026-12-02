@@ -4,6 +4,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 
 ## Packing
 
+- `nvn_mtl.m` fails to compile because `MTL4FXTemporalScaler` has no `reactiveMaskTextureUsage`, content-offset or output-offset properties in the selected SDK. → [The Mac host does not compile with Xcode 26 MetalFX headers](../reference/packing.md#the-mac-host-does-not-compile-with-xcode-26-metalfx-headers)
 - a build writes a provisional `game.tsv`, then stops with `no game profile` and lists the registered games. A nested multi-program build can fail in the same way after the first program's shaders finish. → [A provisional profile is not found in a folder containing a colon](../reference/packing.md#a-provisional-profile-is-not-found-in-a-folder-containing-a-colon)
 - after the shader build, `build_ipa.sh` stops at `copy shader tables` because `pso_manifest.tsv` does not exist. This also stops the shell's game-framework build. → [An iOS build stops when the profile has no prewarm seed list](../reference/packing.md#an-ios-build-stops-when-the-profile-has-no-prewarm-seed-list)
 - `nx_extract --aoc` aborts with an unhandled `ResultFsOutOfRange (2002-3005)` when a package's file table declares bytes that are not present. → [PFS0 files extend beyond a truncated package](../reference/packing.md#pfs0-files-extend-beyond-a-truncated-package)

@@ -3,6 +3,22 @@
 #import <QuartzCore/CAMetalLayer.h>
 #import <QuartzCore/CAMetalDisplayLink.h>
 #import <MetalFX/MetalFX.h>
+// Xcode 26 has the Metal 4 scaler, but lacks these OS 27 declarations.
+// Objective-C dispatch remains dynamic; every use below stays guarded by
+// @available(macOS 27.0, iOS 27.0, *), including builds made with older SDKs.
+@protocol DmTemporalScaler27 <MTL4FXTemporalScaler>
+@property(nonatomic, readonly) MTLTextureUsage reactiveMaskTextureUsage;
+@property(nonatomic) NSUInteger colorContentOffsetX;
+@property(nonatomic) NSUInteger colorContentOffsetY;
+@property(nonatomic) NSUInteger depthContentOffsetX;
+@property(nonatomic) NSUInteger depthContentOffsetY;
+@property(nonatomic) NSUInteger motionContentOffsetX;
+@property(nonatomic) NSUInteger motionContentOffsetY;
+@property(nonatomic) NSUInteger reactiveMaskContentOffsetX;
+@property(nonatomic) NSUInteger reactiveMaskContentOffsetY;
+@property(nonatomic) NSUInteger outputOffsetX;
+@property(nonatomic) NSUInteger outputOffsetY;
+@end
 #undef I   // MetalFX brings in <complex.h>, whose I (the imaginary unit) would shadow the local tables named I below
 #import <ImageIO/ImageIO.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -25309,7 +25325,7 @@ static dlss_scaler *dlss_scaler_for(const p_dlss *c, id<MTLTexture> col, id<MTLT
     return e->sc ? e : NULL;
 }
 static int dlss_stage_inputs(dlss_scaler *e, p_dlss *a, __strong id<MTLTexture> *src, NSUInteger iw, NSUInteger ih) {
-    id<MTL4FXTemporalScaler> sc = e->sc;
+    id<DmTemporalScaler27> sc = (id<DmTemporalScaler27>)e->sc;
     MTLTextureUsage mask_usage = 0;
     if (e->mask) {
         if (@available(macOS 27.0, iOS 27.0, *)) mask_usage = sc.reactiveMaskTextureUsage;
@@ -25496,7 +25512,7 @@ static void dlss_eval(const p_dlss *c) {
         else ua_note_write(c->tex[DLSS_OUTPUT], out, 0, 0);
         return;
     }
-    id<MTL4FXTemporalScaler> sc = e->sc;
+    id<DmTemporalScaler27> sc = (id<DmTemporalScaler27>)e->sc;
     MTLTextureUsage col_use = sc.colorTextureUsage | (keep_alpha ? MTLTextureUsageShaderRead : 0);
     MTLTextureUsage out_use = sc.outputTextureUsage | (keep_alpha ? MTLTextureUsageRenderTarget : 0);
     if ((col.usage & col_use) != col_use) col = tex_upgrade(c->tex[DLSS_COLOR], col, col_use, col.pixelFormat);
