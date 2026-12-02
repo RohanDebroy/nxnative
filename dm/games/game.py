@@ -75,7 +75,20 @@ class Game:
 
 
 def extra_dirs():   # profile folders outside the repository (DM_GAMES_DIR), searched after dm/games
-    return [Path(p) for p in os.environ.get('DM_GAMES_DIR', '').split(':') if p]
+    parts = os.environ.get('DM_GAMES_DIR', '').split(os.pathsep)
+    out, start = [], 0
+    # macOS folder names may contain ':'. Prefer the longest existing directory
+    # at each list position, including when nested builds repeat a profile root.
+    while start < len(parts):
+        for end in range(len(parts), start, -1):
+            candidate = os.pathsep.join(parts[start:end])
+            if candidate and Path(candidate).is_dir():
+                out.append(Path(candidate)); start = end
+                break
+        else:
+            if parts[start]: out.append(Path(parts[start]))
+            start += 1
+    return out
 
 
 def search_dirs():   # dm/games, then DM_GAMES_DIR; DM_GAMES_FIRST=1 the other way round

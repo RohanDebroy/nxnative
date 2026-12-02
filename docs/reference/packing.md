@@ -2,6 +2,14 @@
 
 ## Game packages
 
+### A provisional profile is not found in a folder containing a colon
+
+- **Symptom:** a build writes a provisional `game.tsv`, then stops with `no game profile` and lists the registered games. A nested multi-program build can fail in the same way after the first program's shaders finish.
+- **Cause:** `game.py` split `DM_GAMES_DIR` at every colon. A literal colon in a macOS directory name was taken for a search-path separator. Nested builds can repeat the same root in the list, so treating only a single complete value as a directory does not cover them.
+- **Fix:** at each search-path position, prefer the longest existing directory before splitting the remaining entries. Ordinary search-path lists and missing-directory entries retain their previous order. An existing directory wins when the spelling is ambiguous.
+- **Check:** `test_game_colon_path.py` loads a synthetic profile through an ordinary list, a literal-colon directory, a repeated colon-containing root and a mixed list. No game files or keys are needed.
+- **Found on:** Assassin's Creed: The Ezio Collection (`0100670014482000`, base 1.0), including its three sibling programs, while building from a macOS folder with a colon in its name. The resulting Mac build was reported booting and playable by its owner; no iOS validation is claimed.
+
 ### An iOS build stops when the profile has no prewarm seed list
 
 - **Symptom:** after the shader build, `build_ipa.sh` stops at `copy shader tables` because `pso_manifest.tsv` does not exist. This also stops the shell's game-framework build.
